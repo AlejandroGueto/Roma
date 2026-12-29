@@ -29,6 +29,13 @@
         
         .marker-icon { background: #c0392b; color: white; border-radius: 50%; text-align: center; line-height: 24px; border: 2px solid gold; font-weight: bold; font-size: 12px; }
     </style>
+    <style>
+        :is(a[href],button,input,textarea,select,summary,[tabindex],[role="button"]):focus-visible {
+            outline: 3px solid #0e7490 !important;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px #fff !important;
+        }
+    </style>
 </head>
 <body>
     <button id="reopen-btn" onclick="togglePanel(true)">🚩 Abrir Tour</button>
@@ -46,12 +53,12 @@
     <div id="map"></div>
 
     <script>
-        const map = L.map('map').setView([37.5, -4.5], 6);
+        const map = window.L ? L.map('map').setView([37.5, -4.5], 6) : null;
         
         // ESTA ES LA LÍNEA SOLUCIONADA: Servidor oficial de OpenStreetMap, sin API Keys.
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        if (map) L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
-            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
 
         function togglePanel(show) {
@@ -88,10 +95,12 @@
         function renderStep() {
             if(currentStep >= tourSteps.length) { showEndScreen(); return; }
             let step = tourSteps[currentStep];
-            map.flyTo(step.coords, step.zoom, { duration: 2.5 });
+            if (map) map.flyTo(step.coords, step.zoom, { duration: 2.5 });
             
             let html = `<h2>${step.title}</h2><p>${step.info}</p>`;
-            html += `<button class="btn-action" onclick="nextStep()">Siguiente Parada ➡️</button>`;
+            if (!map) html += `<p><a href="https://www.openstreetmap.org/#map=${step.zoom}/${step.coords[0]}/${step.coords[1]}" target="_blank" rel="noopener">Ver esta parada en OpenStreetMap</a></p>`;
+            if (currentStep > 0) html += `<button class="btn-action" onclick="currentStep--; renderStep()">← Parada anterior</button>`;
+            html += `<button class="btn-action" onclick="nextStep()">${currentStep + 1 === tourSteps.length ? 'Ver resumen' : 'Siguiente parada ➡️'}</button>`;
             document.getElementById('tour-content').innerHTML = html;
         }
 
@@ -111,13 +120,14 @@
                     <tr><td><strong>Religión/Política</strong></td><td>Templos, Foros, Basílicas.</td></tr>
                     <tr><td><strong>Militar</strong></td><td>Murallas, Muros Fronterizos.</td></tr>
                 </table>
-                <button class="btn-action" onclick="map.setView([37.5, -4.5], 6); togglePanel(false);">Explorar libremente el mapa</button>
+                <button class="btn-action" onclick="startTour()">Volver a empezar</button>
+                <button ${map ? '' : 'style="display:none"'} class="btn-action" onclick="map.setView([37.5, -4.5], 6); togglePanel(false);">Explorar libremente el mapa</button>
             `;
         }
 
         const sites = tourSteps.map(step => ({ lat: step.coords[0], lng: step.coords[1], title: step.title, desc: step.info }));
 
-        sites.forEach(item => {
+        if (map) sites.forEach(item => {
             const icon = L.divIcon({ className: '', html: `<div class='marker-icon'>🏛️️</div>`, iconSize: [24,24] });
             const popup = `<div class="custom-popup"><h3>${item.title}</h3><p>${item.desc}</p></div>`;
             L.marker([item.lat, item.lng], {icon: icon}).addTo(map).bindPopup(popup);
