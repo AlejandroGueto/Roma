@@ -35,13 +35,21 @@
             outline-offset: 3px;
             box-shadow: 0 0 0 3px #fff !important;
         }
+    
+        #challenge-panel { box-sizing: border-box; width: min(395px, calc(100% - 30px)); max-height: calc(100dvh - 30px); }
+        #challenge-panel h2 { padding-right: 1.15rem; }
+        #challenge-panel table { overflow-wrap: anywhere; }
+        @media(max-width:600px) {
+            #challenge-panel { top: auto; bottom: 12px; max-height: 50vh; max-height: 50dvh; padding: 18px 14px; }
+            #reopen-btn { top: auto; bottom: 16px; }
+        }
     </style>
 </head>
 <body>
     <button id="reopen-btn" onclick="togglePanel(true)">🚩 Abrir Tour</button>
 
     <div id="challenge-panel">
-        <button class="close-btn" onclick="togglePanel(false)">✖</button>
+        <button aria-label="Ocultar las instrucciones" class="close-btn" onclick="togglePanel(false)">✖</button>
         <div id="tour-content">
             <h2>El Gran Tour Imperial</h2>
             <p>Los romanos conquistaron el mundo construyendo las mismas infraestructuras en todas partes. Vamos a hacer un <strong>Tour de 20 paradas</strong> desde nuestra Bética hasta los confines del mundo romano para recabar la información necesaria para el reto final.</p>
